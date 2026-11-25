@@ -4,6 +4,7 @@ import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.DiscountCouponDTO;
 import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.ProvinceCreateDTO;
 import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.ProvinceDTO;
 import org.iesalixar.daw2.dwese2627_ud04_examen.entities.DiscountCoupon;
+import org.iesalixar.daw2.dwese2627_ud04_examen.entities.PromotionCampaign;
 import org.iesalixar.daw2.dwese2627_ud04_examen.entities.Province;
 import org.iesalixar.daw2.dwese2627_ud04_examen.entities.Region;
 
@@ -36,13 +37,14 @@ public class DiscountCouponMapper {
         d.setId(dto.getId());
         d.setCode(dto.getCode());
         d.setDescription(dto.getDescription());
+        d.setActive(dto.getActive());
+        d.setImage_path(dto.getImage_path());
+        d.setDiscount_percentage(dto.getDiscount_percentage());
 
-        //Creamos una region vacía y le pasamos solo el ID,
-        //ya que para la insercción de una provincia solo necesitamos el ID de la región
-        Region region = new Region();
-        region.setId(dto.getRegionId());
-        e.setRegion(region);
-        return e;
+        PromotionCampaign promotionCampaign = new PromotionCampaign();
+        promotionCampaign.setId(dto.getCampaignId());
+        d.setPromotionCampaign(promotionCampaign);
+        return d;
     }
 
 }

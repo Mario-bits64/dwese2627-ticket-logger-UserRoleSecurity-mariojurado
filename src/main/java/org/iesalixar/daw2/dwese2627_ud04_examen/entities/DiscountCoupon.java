@@ -20,7 +20,6 @@ public class DiscountCoupon {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
     // Campo que almacena el código de la región, normalmente una cadena corta que identifica la región.
     // Ejemplo: "01" para Andalucía.
     @Column(name = "code", nullable = false, length = 20) // Define la columna correspondiente en la tabla.
