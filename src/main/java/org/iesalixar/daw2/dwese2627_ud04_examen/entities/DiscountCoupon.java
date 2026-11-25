@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @NoArgsConstructor
@@ -33,35 +34,18 @@ public class DiscountCoupon {
     @Column(name = "discount_percentage", nullable = false) // Define la columna correspondiente en la tabla.
     private BigDecimal discount_percentage;
 
-    @Column(name = "discount_percentage", nullable = false) // Define la columna correspondiente en la tabla.
-    private BigDecimal discount_percentage;
+    @Column(name = "valid_until", nullable = false) // Define la columna correspondiente en la tabla.
+    private Date valid_until;
 
-    /**
-     * Lista de provincias pertenecientes a la región.
-     * - LAZY: no se cargan hasta que se accede a 'provinces'.
-     * - mappedBy: el dueño de la relación es Province.region.
-     * - Con cascade ALL: Así se borrarían las provincias asociadas a la región si se elimina la región.
-     */
-    @OneToMany(
-            mappedBy = "region",
-            fetch = FetchType.LAZY,
-            cascade = {CascadeType.ALL},
-            orphanRemoval = false
-    )
-    @ToString.Exclude                // Evita bucles en toString()
-    @EqualsAndHashCode.Exclude       // Evita ciclos en equals/hashCode
-    private List<Province> provinces = new ArrayList<>();
+    @Column(name = "active", nullable = false) // Define la columna correspondiente en la tabla.
+    private Boolean active = Boolean.TRUE;
 
+    @Column(name = "image_path") // Define la columna correspondiente en la tabla.
+    private String image_path;
 
-    /**
-     * Este es un constructor personalizado que no incluye el campo `id`.
-     * Se utiliza para crear instancias de `Region` cuando no es necesario o no se conoce el `id` de la región
-     * (por ejemplo, antes de insertar la región en la base de datos, donde el `id` es autogenerado).
-     * @param code Código de la región.
-     * @param name Nombre de la región.
-     */
-    public Region(String code, String name) {
-        this.code = code;
-        this.name = name;
-    }
+    //fk campaign_id
+    @ManyToOne(fetch = FetchType.LAZY) // Relación de muchas provincias a una región.
+    @JoinColumn(name = "campaign_id", nullable = false) // Clave foránea en la tabla provinces que referencia a la tabla regions.
+    private PromotionCampaign promotionCampaign;
+
 }

@@ -21,5 +21,13 @@ public class PromotionCampaign {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-
+    @OneToMany(
+            mappedBy = "discount_coupons",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL},
+            orphanRemoval = false
+    )
+    @ToString.Exclude                // Evita bucles en toString()
+    @EqualsAndHashCode.Exclude       // Evita ciclos en equals/hashCode
+    private List<DiscountCoupon> coupons = new ArrayList<>();
 }
