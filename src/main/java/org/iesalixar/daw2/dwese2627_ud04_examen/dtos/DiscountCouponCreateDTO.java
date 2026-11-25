@@ -26,8 +26,9 @@ public class DiscountCouponCreateDTO {
     private String description;
 
     @NotNull
-    @DecimalMin()
-    @DecimalMax()
+    @Digits(integer = 2, fraction = 3)
+    @DecimalMin(value = "0.000", inclusive = false)
+    @DecimalMax(value = "100")
     private BigDecimal discount_percentage;
 
     @NotNull
@@ -35,6 +36,8 @@ public class DiscountCouponCreateDTO {
 
     @NotNull
     private Boolean active = Boolean.TRUE;
-    private String image_path;
-    private PromotionCampaign promotionCampaign;
+
+    @NotNull
+    @Min(1)
+    private Long campaignId;
 }

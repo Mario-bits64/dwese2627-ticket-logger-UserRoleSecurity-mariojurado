@@ -23,5 +23,5 @@ public class DiscountCouponDTO {
     private Date valid_until;
     private Boolean active = Boolean.TRUE;
     private String image_path;
-    private PromotionCampaign promotionCampaign;
+    private Long campaignId;
 }
