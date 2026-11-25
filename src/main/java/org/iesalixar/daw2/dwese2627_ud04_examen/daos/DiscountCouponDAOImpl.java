@@ -6,7 +6,6 @@ import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 import org.iesalixar.daw2.dwese2627_ud04_examen.entities.DiscountCoupon;
 import org.iesalixar.daw2.dwese2627_ud04_examen.entities.PromotionCampaign;
-import org.iesalixar.daw2.dwese2627_ud04_examen.entities.Region;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -20,7 +19,7 @@ import java.util.List;
 
 @Repository
 @Transactional
-public class DiscountPromotionDAOImpl implements DiscountPromotionDAO {
+public class DiscountCouponDAOImpl implements DiscountCouponDAO {
 
     private static final Logger logger = LoggerFactory.getLogger(RegionDAOImpl.class);
 
@@ -40,7 +39,7 @@ public class DiscountPromotionDAOImpl implements DiscountPromotionDAO {
     public Page<DiscountCoupon> findAll(Pageable pageable) {
         logger.info("Listing regions with pagination and sorting: {}", pageable);
 
-        String hql = "SELECT r FROM Region r";
+        String hql = "SELECT d FROM DiscountCoupon d";
 
         // Construimos la cláusula ORDER BY a partir de la ordenación solicitada.
         List<String> orders = new ArrayList<>();
@@ -67,7 +66,7 @@ public class DiscountPromotionDAOImpl implements DiscountPromotionDAO {
         hql += " ORDER BY " + String.join(", ", orders);
 
         // Creamos la consulta de recuperación de regiones.
-        TypedQuery<Region> query = entityManager.createQuery(hql, Region.class);
+        TypedQuery<DiscountCoupon> query = entityManager.createQuery(hql, DiscountCoupon.class);
 
         // Aplicamos la paginación a la consulta.
         if (pageable.isPaged()) {
@@ -75,25 +74,43 @@ public class DiscountPromotionDAOImpl implements DiscountPromotionDAO {
             query.setMaxResults(pageable.getPageSize());
         }
 
-        List<Region> regions = query.getResultList();
+        List<DiscountCoupon> discountCoupons = query.getResultList();
 
         // Obtenemos el número total de regiones de la base de datos.
-        String countHql = "SELECT COUNT(r) FROM Region r";
+        String countHql = "SELECT COUNT(d) FROM DiscountCoupon d";
         Long total = entityManager.createQuery(countHql, Long.class).getSingleResult();
 
-        logger.info("Retrieved {} regions from a total of {}.", regions.size(), total);
+        logger.info("Retrieved {} coupons from a total of {}.", discountCoupons.size(), total);
 
         // Construimos y devolvemos la página de resultados.
-        return new PageImpl<>(regions, pageable, total);
+        return new PageImpl<>(discountCoupons, pageable, total);
     }
 
     @Override
     public void insertDiscountCoupon(DiscountCoupon discountCoupon) {
-
+        logger.info("Inserting discount with id: {}, code: {}, description: {}, discount_percentage: {}, valid_until: {}, active: {}, image_path: {}, campaign_id: {}",
+                discountCoupon.getId(),
+                discountCoupon.getCode(),
+                discountCoupon.getDescription(),
+                discountCoupon.getDiscount_percentage(),
+                discountCoupon.getValid_until(),
+                discountCoupon.getActive(),
+                discountCoupon.getImage_path(),
+                discountCoupon.getPromotionCampaign().getId()
+        );
+        entityManager.persist(discountCoupon);
+        logger.info("Inserted coupon with ID: {}", discountCoupon.getId());
     }
 
     @Override
     public void deleteDiscountCoupon(Long id) {
-
+        logger.info("Deleting campaign with id: {}", id);
+        DiscountCoupon discountCoupon= entityManager.find(DiscountCoupon.class, id);
+        if (discountCoupon != null) {
+            entityManager.remove(discountCoupon);
+            logger.info("Deleted coupon with id: {}", id);
+        } else {
+            logger.warn("Coupon with id: {} not found.", id);
+        }
     }
 }
