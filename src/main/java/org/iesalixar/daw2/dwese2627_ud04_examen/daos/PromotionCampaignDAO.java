@@ -8,8 +8,6 @@ import java.util.List;
 
 public interface PromotionCampaignDAO {
     List<PromotionCampaign> listAllPromotionCampaign();
-    //mira la paginacion
-
     Page<PromotionCampaign> findAll(Pageable pageable);
 
     void insertPromotionCampaign(PromotionCampaign promotionCampaign);
