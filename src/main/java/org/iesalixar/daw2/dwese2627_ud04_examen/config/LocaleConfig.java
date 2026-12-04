@@ -47,7 +47,6 @@ public class LocaleConfig implements WebMvcConfigurer {
         return interceptor;
     }
 
-
     /**
      * Registra el `LocaleChangeInterceptor` para que se aplique a todas las solicitudes.
      * Esto permite que el idioma de la aplicación se pueda cambiar dinámicamente.
