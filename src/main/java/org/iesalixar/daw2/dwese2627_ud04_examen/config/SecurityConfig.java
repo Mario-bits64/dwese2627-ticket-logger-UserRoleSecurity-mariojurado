@@ -46,7 +46,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> {
                     logger.debug("Configurando autorización de solicitudes HTTP");
                     auth
-                            .requestMatchers("/", "/js/**", "/css/**", "/images/**", "/login", "/register").permitAll()        // Acceso anónimo
+                            .requestMatchers("/", "/js/**", "/css/**", "/images/**", "/login", "/register", "/error/**").permitAll()        // Acceso anónimo
                             .requestMatchers("/users**").hasRole("ADMIN")         // Solo ADMIN
                             // REGIONS: ADMIN o MANAGER (para algunas pruebas de permisos)
                             .requestMatchers("/regions**").hasAnyRole("ADMIN", "MANAGER")
@@ -56,7 +56,10 @@ public class SecurityConfig {
                 })
                 .formLogin(form -> {
                     logger.debug("Configurando formulario de inicio de sesión");
-                    form.defaultSuccessUrl("/",  true);
+                    form
+                            .loginPage("/login")
+                            .defaultSuccessUrl("/")
+                            .permitAll();
                 })
                 .sessionManagement(session -> {
                     logger.debug("Configurando política de gestión de sesiones");
