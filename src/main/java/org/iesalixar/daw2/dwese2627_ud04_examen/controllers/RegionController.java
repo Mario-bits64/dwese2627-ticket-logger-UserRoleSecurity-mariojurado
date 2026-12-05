@@ -1,6 +1,7 @@
 package org.iesalixar.daw2.dwese2627_ud04_examen.controllers;
 
 import jakarta.validation.Valid;
+import org.iesalixar.daw2.dwese2627_ud04_examen.entities.Region;
 import org.iesalixar.daw2.dwese2627_ud04_examen.exceptions.DuplicateResourceException;
 import org.iesalixar.daw2.dwese2627_ud04_examen.exceptions.ResourceNotFoundException;
 import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.RegionCreateDTO;
@@ -8,6 +9,8 @@ import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.RegionDTO;
 import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.RegionDetailDTO;
 import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.RegionUpdateDTO;
 
+import org.iesalixar.daw2.dwese2627_ud04_examen.mappers.RegionMapper;
+import org.iesalixar.daw2.dwese2627_ud04_examen.repositories.RegionRepository;
 import org.iesalixar.daw2.dwese2627_ud04_examen.services.RegionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +28,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Controlador que maneja las operaciones CRUD para la entidad `Region`.
@@ -42,6 +46,11 @@ public class RegionController {
     // Servicio para las operaciones del CRUD de Region
     @Autowired
     private RegionService regionService;
+
+    @Autowired
+    private RegionRepository regionRepository;
+
+
 
 
     /**
@@ -65,7 +74,7 @@ public class RegionController {
             // Page<RegionDTO> listRegionsDTOs = regionRepository.findAll(pageable).map(RegionMapper::toDTO);
 
             // Ahora: delegamos en la capa de servicio (mismo resultado para la vista)
-            Page<RegionDTO> listRegionsDTOs = regionService.list(pageable);
+            Page<RegionDTO> listRegionsDTOs = regionRepository.findAll(pageable).map(RegionMapper::toDTO);
 
             logger.info("Se han cargado {} regiones en la página {}.",
                     listRegionsDTOs.getNumberOfElements(), listRegionsDTOs.getNumber());
@@ -117,20 +126,22 @@ public class RegionController {
                                Locale locale) {
 
         logger.info("Mostrando formulario de edición para la región con ID {}", id);
+        Optional<Region> regionOpt;
+        RegionUpdateDTO regionDTO = null;
 
         try {
             // Antes: repositorio + mapper en el controller
             // Ahora: el service encapsula la búsqueda y el mapeo a DTO
-            RegionUpdateDTO regionDTO = regionService.getForEdit(id);
+            regionOpt  = regionRepository.findById(id);
 
-            model.addAttribute("region", regionDTO);
-            return "views/region/region-form";
-
-        } catch (ResourceNotFoundException ex) {
-            logger.warn("No se encontró la región con ID {}", id);
-            String msg = messageSource.getMessage("msg.region.error.notfound", new Object[]{id}, locale);
-            redirectAttributes.addFlashAttribute("errorMessage", msg);
-            return "redirect:/regions";
+            if (regionOpt.isEmpty()){
+                logger.warn("No se encontro la region con ID:{}", id);
+                String msg = messageSource.getMessage("msg.region.error.notfound", new Object[]{id}, locale);
+                model.addAttribute("errorMessage", msg);
+            } else {
+                Region region = regionOpt.get();
+                regionDTO = RegionMapper.toUpdateDTO(region);
+            }
 
         } catch (Exception e) {
             logger.error("Error al obtener la región con ID {}: {}", id, e.getMessage(), e);
@@ -138,6 +149,9 @@ public class RegionController {
             redirectAttributes.addFlashAttribute("errorMessage", msg);
             return "redirect:/regions";
         }
+
+        model.addAttribute("region", regionDTO);
+        return "views/region/region-form";
     }
 
 
@@ -166,24 +180,24 @@ public class RegionController {
             }
             // Antes: comprobación + save en el controller
             // Ahora: el service aplica la regla del código único y persiste
-            regionService.create(regionDTO);
 
+            if (regionRepository.existsByCode(regionDTO.getCode())){
+                logger.warn("El codigo de la region {} ya existe", regionDTO.getCode());
+                String errorMessage = messageSource.getMessage("msg.region-controller.insert.codeExist", null, locale);
+                redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
+                return "redirect:/regions/new";
+            }
+
+            Region region = RegionMapper.toEntity(regionDTO);
+            regionRepository.save(region);
             logger.info("Región {} insertada con éxito.", regionDTO.getCode());
-            return "redirect:/regions";
-
-        } catch (DuplicateResourceException ex) {
-            // Caso “semántico”: código duplicado
-            logger.warn("El código de la región {} ya existe.", regionDTO.getCode());
-            String errorMessage = messageSource.getMessage("msg.region-controller.insert.codeExist", null, locale);
-            redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
-            return "redirect:/regions/new";
 
         } catch (Exception e) {
             logger.error("Error al insertar la región {}: {}", regionDTO.getCode(), e.getMessage(), e);
             String errorMessage = messageSource.getMessage("msg.region-controller.insert.error", null, locale);
             redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
-            return "redirect:/regions/new";
         }
+        return "redirect:/regions";
     }
 
 
@@ -211,26 +225,33 @@ public class RegionController {
             }
             // Antes: comprobación de duplicado + findById + save en el controller
             // Ahora: el service aplica reglas (código único), comprueba existencia y actualiza
-            regionService.update(regionDTO);
 
-            logger.info("Región con ID {} actualizada con éxito.", regionDTO.getId());
-            return "redirect:/regions";
-        } catch (DuplicateResourceException ex) {
-            logger.warn("El código de la región {} ya existe para otra región.", regionDTO.getCode());
-            String errorMessage = messageSource.getMessage("msg.region-controller.update.codeExist", null, locale);
-            redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
-            return "redirect:/regions/edit?id=" + regionDTO.getId();
-        } catch (ResourceNotFoundException ex) {
-            logger.warn("No se encontró la región con ID {}", regionDTO.getId());
-            String notFound = messageSource.getMessage("msg.region-controller.detail.notFound", null, locale);
-            redirectAttributes.addFlashAttribute("errorMessage", notFound);
-            return "redirect:/regions";
+            if (regionRepository.existsByCodeAndIdNot(regionDTO.getCode(), regionDTO.getId())){
+                logger.warn("El codigo de la region {} ya existe para otra region", regionDTO.getCode());
+                String errorMessage = messageSource.getMessage("msg.region-controller.update.codeExist", null, locale);
+                redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
+                return "redirect:/regions/edit?id=" + regionDTO.getId();
+            }
+
+            Optional<Region> regionOpt = regionRepository.findById(regionDTO.getId());
+            if (regionOpt.isEmpty()){
+                logger.warn("No se encontro la region con id {}", regionDTO.getId());
+                String notFound = messageSource.getMessage("msg.region-controller.detail.notFound", null, locale);
+                redirectAttributes.addFlashAttribute("errorMessage", notFound);
+                return "redirect:/regions";
+            }
+
+            Region region = regionOpt.get();
+            RegionMapper.copyToExistingEntity(regionDTO, region);
+            regionRepository.save(region);
+            logger.info("Region con id {} actualizada con exito", region.getId());
+
         } catch (Exception e) {
             logger.error("Error al actualizar la región con ID {}: {}", regionDTO.getId(), e.getMessage(), e);
             String errorMessage = messageSource.getMessage("msg.region-controller.update.error", null, locale);
             redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
-            return "redirect:/regions/edit?id=" + regionDTO.getId();
         }
+        return "redirect:/regions";
     }
 
     /**
@@ -251,23 +272,22 @@ public class RegionController {
         try {
             // Antes: comprobar existencia con repository y borrar en el controller
             // Ahora: el service comprueba existencia y elimina (o lanza ResourceNotFoundException)
-            regionService.delete(id);
-
+            Optional<Region> regionOpt = regionRepository.findById(id);
+            if (regionOpt.isEmpty()){
+                logger.warn("No se encontró la región con ID {}", id);
+                String notFound = messageSource.getMessage("msg.region-controller.detail.notFound", null, locale);
+                redirectAttributes.addFlashAttribute("errorMessage", notFound);
+                return "redirect:/regions";
+            }
+            regionRepository.deleteById(id);
             logger.info("Región con ID {} eliminada con éxito.", id);
-            return "redirect:/regions";
-
-        } catch (ResourceNotFoundException ex) {
-            logger.warn("No se encontró la región con ID {}", id);
-            String notFound = messageSource.getMessage("msg.region-controller.detail.notFound", null, locale);
-            redirectAttributes.addFlashAttribute("errorMessage", notFound);
-            return "redirect:/regions";
 
         } catch (Exception e) {
             logger.error("Error al eliminar la región con ID {}: {}", id, e.getMessage(), e);
             String errorMessage = messageSource.getMessage("msg.region-controller.delete.error", null, locale);
             redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
-            return "redirect:/regions";
         }
+        return "redirect:/regions";
     }
     /**
      * Muestra el detalle de una región específica, incluyendo su lista de provincias asociadas.
@@ -293,15 +313,19 @@ public class RegionController {
             // ... RegionDetailDTO regionDTO = RegionMapper.toDetailDTO(region);
 
             // Ahora: el service se encarga de cargar con fetch (provinces) y mapear a DTO
-            RegionDetailDTO regionDTO = regionService.getDetail(id);
 
+            Optional<Region> regionOpt = regionRepository.findByIdWithProvinces(id);
+            if (regionOpt.isEmpty()){
+                String msg = messageSource.getMessage("msg.region-controller.detail.notFound", null, locale);
+                redirectAttributes.addFlashAttribute("errorMessage", msg);
+                return "redirect:/regions";
+            }
+
+            Region region = regionOpt.get();
+
+            RegionDetailDTO regionDTO = RegionMapper.toDetailDTO(region);
             model.addAttribute("region", regionDTO);
             return "views/region/region-detail";
-
-        } catch (ResourceNotFoundException ex) {
-            String msg = messageSource.getMessage("msg.region-controller.detail.notFound", null, locale);
-            redirectAttributes.addFlashAttribute("errorMessage", msg);
-            return "redirect:/regions";
 
         } catch (Exception e) {
             logger.error("Error al obtener el detalle de la región {}: {}", id, e.getMessage(), e);

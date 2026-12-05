@@ -16,28 +16,40 @@ import java.util.Set;
 @AllArgsConstructor
 public class UserDTO {
 
+
     private Long id;
 
+
     private String email;
+
 
     // En este CRUD inicial tratamos la contraseña como texto plano,
     // mapeando directamente el campo passwordHash de la entidad.
     private String passwordHash;
 
-    private Boolean active;
 
-    private Boolean accountNonLocked;
+    private boolean active;
+
+
+    private boolean accountNonLocked;
+
 
     private LocalDateTime lastPasswordChange;
 
+
     private LocalDateTime passwordExpiresAt;
+
 
     private Integer failedLoginAttempts;
 
-    private Boolean emailVerified;
 
-    private Boolean mustChangePassword;
+    private boolean emailVerified;
+
+
+    private boolean mustChangePassword;
+
 
     // Roles asociados al usuario (nombres técnicos: ROLE_ADMIN, ROLE_USER, etc.)
     private Set<String> roles;
 }
+

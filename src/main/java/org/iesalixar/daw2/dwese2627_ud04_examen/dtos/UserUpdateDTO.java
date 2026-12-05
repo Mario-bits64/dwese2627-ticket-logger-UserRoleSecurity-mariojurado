@@ -18,40 +18,51 @@ import java.util.Set;
 @AllArgsConstructor
 public class UserUpdateDTO {
 
+
     @NotNull(message = "{msg.user.id.notnull}")
     private Long id;
+
 
     @Email(message = "{msg.user.email.invalid}")
     @NotBlank(message = "{msg.user.username.notblank}")
     @Size(min = 4, max = 100, message = "{msg.user.username.size}")
     private String email;
 
+
     @NotBlank(message = "{msg.user.passwordHash.notblank}")
     @Size(min = 8, max = 500, message = "{msg.user.passwordHash.size}")
     private String passwordHash;
 
+
     @NotNull(message = "{msg.user.active.notnull}")
-    private Boolean active;
+    private boolean active;
+
 
     @NotNull(message = "{msg.user.accountNonLocked.notnull}")
-    private Boolean accountNonLocked;
+    private boolean accountNonLocked;
+
 
     @PastOrPresent(message = "{msg.user.lastPasswordChange.pastorpresent}")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime lastPasswordChange;
 
+
     @FutureOrPresent(message = "{msg.user.passwordExpiresAt.futureorpresent}")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime passwordExpiresAt;
 
+
     @Min(value = 0, message = "{msg.user.failedLoginAttempts.min}")
     private Integer failedLoginAttempts;
 
+
     @NotNull(message = "{msg.user.emailVerified.notnull}")
-    private Boolean emailVerified;
+    private boolean emailVerified;
+
 
     @NotNull(message = "{msg.user.mustChangePassword.notnull}")
-    private Boolean mustChangePassword;
+    private boolean mustChangePassword;
+
 
     // ─────────────────────────────────────
     // Roles seleccionados (ids de Role) - OBLIGATORIOS

@@ -13,15 +13,19 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+
+
 /**
  * Mapper utilitario entre la entidad {@link User} y sus DTOs.
  * Implementación simple sin frameworks de mapeo.
  */
 public class UserMapper {
 
+
     // ─────────────────────────────────────────
     // Entity → DTO (listado/tabla básico)
     // ─────────────────────────────────────────
+
 
     /**
      * Convierte una entidad {@link User} a {@link UserDTO}.
@@ -29,17 +33,19 @@ public class UserMapper {
     public static UserDTO toDTO(User entity) {
         if (entity == null) return null;
 
+
         UserDTO dto = new UserDTO();
         dto.setId(entity.getId());
         dto.setEmail(entity.getEmail());
         dto.setPasswordHash(entity.getPasswordHash());
-        dto.setActive(entity.getActive());
-        dto.setAccountNonLocked(entity.getAccountNonLocked());
+        dto.setActive(entity.isActive());
+        dto.setAccountNonLocked(entity.isAccountNonLocked());
         dto.setLastPasswordChange(entity.getLastPasswordChange());
         dto.setPasswordExpiresAt(entity.getPasswordExpiresAt());
         dto.setFailedLoginAttempts(entity.getFailedLoginAttempts());
-        dto.setEmailVerified(entity.getEmailVerified());
-        dto.setMustChangePassword(entity.getMustChangePassword());
+        dto.setEmailVerified(entity.isEmailVerified());
+        dto.setMustChangePassword(entity.isMustChangePassword());
+
 
         // ────────────────────────────────
         // Cargar roles si existen
@@ -53,8 +59,10 @@ public class UserMapper {
             dto.setRoles(new HashSet<>());
         }
 
+
         return dto;
     }
+
 
     /**
      * Convierte una lista de entidades {@link User} a una lista de {@link UserDTO}.
@@ -64,9 +72,11 @@ public class UserMapper {
         return entities.stream().map(UserMapper::toDTO).toList();
     }
 
+
     // ─────────────────────────────────────────
     // Entity → DTO (detalle)
     // ─────────────────────────────────────────
+
 
     /**
      * Convierte una entidad {@link User} a {@link UserDetailDTO}.
@@ -76,22 +86,24 @@ public class UserMapper {
     public static UserDetailDTO toDetailDTO(User entity) {
         if (entity == null) return null;
 
+
         UserDetailDTO dto = new UserDetailDTO();
         dto.setId(entity.getId());
         dto.setEmail(entity.getEmail());
-        dto.setPasswordHash(entity.getPasswordHash());
-        dto.setActive(entity.getActive());
-        dto.setAccountNonLocked(entity.getAccountNonLocked());
+        dto.setActive(entity.isActive());
+        dto.setAccountNonLocked(entity.isAccountNonLocked());
         dto.setLastPasswordChange(entity.getLastPasswordChange());
         dto.setPasswordExpiresAt(entity.getPasswordExpiresAt());
         dto.setFailedLoginAttempts(entity.getFailedLoginAttempts());
-        dto.setEmailVerified(entity.getEmailVerified());
-        dto.setMustChangePassword(entity.getMustChangePassword());
+        dto.setEmailVerified(entity.isEmailVerified());
+        dto.setMustChangePassword(entity.isMustChangePassword());
+
 
         // ────────────────────────────────
         // Cargar datos del perfil si existe
         // ────────────────────────────────
         UserProfile profile = entity.getProfile();
+
 
         if (profile != null) {
             dto.setFirstName(profile.getFirstName());
@@ -101,6 +113,7 @@ public class UserMapper {
             dto.setBio(profile.getBio());
             dto.setLocale(profile.getLocale());
         }
+
 
         // ────────────────────────────────
         // Cargar roles si existen
@@ -115,8 +128,11 @@ public class UserMapper {
         }
 
 
+
+
         return dto;
     }
+
 
     /**
      * Convierte una entidad {@link User} a {@link UserUpdateDTO}.
@@ -125,17 +141,19 @@ public class UserMapper {
     public static UserUpdateDTO toUpdateDTO(User entity) {
         if (entity == null) return null;
 
+
         UserUpdateDTO dto = new UserUpdateDTO();
         dto.setId(entity.getId());
         dto.setEmail(entity.getEmail());
         dto.setPasswordHash(entity.getPasswordHash());
-        dto.setActive(entity.getActive());
-        dto.setAccountNonLocked(entity.getAccountNonLocked());
+        dto.setActive(entity.isActive());
+        dto.setAccountNonLocked(entity.isAccountNonLocked());
         dto.setLastPasswordChange(entity.getLastPasswordChange());
         dto.setPasswordExpiresAt(entity.getPasswordExpiresAt());
         dto.setFailedLoginAttempts(entity.getFailedLoginAttempts());
-        dto.setEmailVerified(entity.getEmailVerified());
-        dto.setMustChangePassword(entity.getMustChangePassword());
+        dto.setEmailVerified(entity.isEmailVerified());
+        dto.setMustChangePassword(entity.isMustChangePassword());
+
 
         // ─────────────────────────────────────
         // Rellenar roleIds a partir de entity.roles
@@ -148,12 +166,16 @@ public class UserMapper {
         }
 
 
+
+
         return dto;
     }
+
 
     // ─────────────────────────────────────────
     // DTO (create/update) → Entity
     // ─────────────────────────────────────────
+
 
     /**
      * Crea una nueva entidad {@link User} desde un {@link UserCreateDTO}.
@@ -162,18 +184,20 @@ public class UserMapper {
     public static User toEntity(UserCreateDTO dto) {
         if (dto == null) return null;
 
+
         User e = new User();
         e.setEmail(dto.getEmail());
         e.setPasswordHash(dto.getPasswordHash());
-        e.setActive(dto.getActive());
-        e.setAccountNonLocked(dto.getAccountNonLocked());
+        e.setActive(dto.isActive());
+        e.setAccountNonLocked(dto.isAccountNonLocked());
         e.setLastPasswordChange(dto.getLastPasswordChange());
         e.setPasswordExpiresAt(dto.getPasswordExpiresAt());
         e.setFailedLoginAttempts(dto.getFailedLoginAttempts());
-        e.setEmailVerified(dto.getEmailVerified());
-        e.setMustChangePassword(dto.getMustChangePassword());
+        e.setEmailVerified(dto.isEmailVerified());
+        e.setMustChangePassword(dto.isMustChangePassword());
         return e;
     }
+
 
     /**
      * Crea una nueva entidad {@link User} desde un {@link UserUpdateDTO}.
@@ -184,19 +208,21 @@ public class UserMapper {
     public static User toEntity(UserUpdateDTO dto) {
         if (dto == null) return null;
 
+
         User e = new User();
         e.setId(dto.getId());
         e.setEmail(dto.getEmail());
         e.setPasswordHash(dto.getPasswordHash());
-        e.setActive(dto.getActive());
-        e.setAccountNonLocked(dto.getAccountNonLocked());
+        e.setActive(dto.isActive());
+        e.setAccountNonLocked(dto.isAccountNonLocked());
         e.setLastPasswordChange(dto.getLastPasswordChange());
         e.setPasswordExpiresAt(dto.getPasswordExpiresAt());
         e.setFailedLoginAttempts(dto.getFailedLoginAttempts());
-        e.setEmailVerified(dto.getEmailVerified());
-        e.setMustChangePassword(dto.getMustChangePassword());
+        e.setEmailVerified(dto.isEmailVerified());
+        e.setMustChangePassword(dto.isMustChangePassword());
         return e;
     }
+
 
     /**
      * Copia los campos editables de {@link UserUpdateDTO} sobre una entidad {@link User} existente.
@@ -206,18 +232,20 @@ public class UserMapper {
     public static void copyToExistingEntity(UserUpdateDTO dto, User entity) {
         if (dto == null || entity == null) return;
 
+
         entity.setEmail(dto.getEmail());
         entity.setPasswordHash(dto.getPasswordHash());
-        entity.setActive(dto.getActive());
-        entity.setAccountNonLocked(dto.getAccountNonLocked());
+        entity.setActive(dto.isActive());
+        entity.setAccountNonLocked(dto.isAccountNonLocked());
         entity.setLastPasswordChange(dto.getLastPasswordChange());
         entity.setPasswordExpiresAt(dto.getPasswordExpiresAt());
         entity.setFailedLoginAttempts(dto.getFailedLoginAttempts());
-        entity.setEmailVerified(dto.getEmailVerified());
-        entity.setMustChangePassword(dto.getMustChangePassword());
+        entity.setEmailVerified(dto.isEmailVerified());
+        entity.setMustChangePassword(dto.isMustChangePassword());
         // No tocar entity.setId(...)
         // Ni relaciones futuras como entity.getRoles(), etc.
     }
+
 
     /**
      * Crea una nueva entidad {@link User} desde un {@link UserCreateDTO}
@@ -229,10 +257,12 @@ public class UserMapper {
     public static User toEntity(UserCreateDTO dto, Set<Role> roles) {
         if (dto == null) return null;
 
+
         User e = toEntity(dto); // reutilizamos la lógica existente
         e.setRoles(roles);
         return e;
     }
+
 
     /**
      * Crea una nueva entidad {@link User} desde un {@link UserUpdateDTO}
@@ -243,10 +273,12 @@ public class UserMapper {
     public static User toEntity(UserUpdateDTO dto, Set<Role> roles) {
         if (dto == null) return null;
 
+
         User e = toEntity(dto); // reutilizamos la lógica existente
         e.setRoles(roles);
         return e;
     }
+
 
     /**
      * Variante de copyToExistingEntity que también actualiza los roles.
@@ -254,6 +286,7 @@ public class UserMapper {
      */
     public static void copyToExistingEntity(UserUpdateDTO dto, User entity, Set<Role> roles) {
         if (dto == null || entity == null) return;
+
 
         copyToExistingEntity(dto, entity); // copia campos básicos
         entity.setRoles(roles);            // actualiza roles
