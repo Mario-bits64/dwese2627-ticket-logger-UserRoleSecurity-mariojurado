@@ -37,7 +37,6 @@ public class UserMapper {
         UserDTO dto = new UserDTO();
         dto.setId(entity.getId());
         dto.setEmail(entity.getEmail());
-        dto.setPasswordHash(entity.getPasswordHash());
         dto.setActive(entity.isActive());
         dto.setAccountNonLocked(entity.isAccountNonLocked());
         dto.setLastPasswordChange(entity.getLastPasswordChange());
@@ -145,7 +144,6 @@ public class UserMapper {
         UserUpdateDTO dto = new UserUpdateDTO();
         dto.setId(entity.getId());
         dto.setEmail(entity.getEmail());
-        dto.setPasswordHash(entity.getPasswordHash());
         dto.setActive(entity.isActive());
         dto.setAccountNonLocked(entity.isAccountNonLocked());
         dto.setLastPasswordChange(entity.getLastPasswordChange());
@@ -187,7 +185,6 @@ public class UserMapper {
 
         User e = new User();
         e.setEmail(dto.getEmail());
-        e.setPasswordHash(dto.getPasswordHash());
         e.setActive(dto.isActive());
         e.setAccountNonLocked(dto.isAccountNonLocked());
         e.setLastPasswordChange(dto.getLastPasswordChange());
@@ -212,7 +209,6 @@ public class UserMapper {
         User e = new User();
         e.setId(dto.getId());
         e.setEmail(dto.getEmail());
-        e.setPasswordHash(dto.getPasswordHash());
         e.setActive(dto.isActive());
         e.setAccountNonLocked(dto.isAccountNonLocked());
         e.setLastPasswordChange(dto.getLastPasswordChange());
@@ -234,7 +230,6 @@ public class UserMapper {
 
 
         entity.setEmail(dto.getEmail());
-        entity.setPasswordHash(dto.getPasswordHash());
         entity.setActive(dto.isActive());
         entity.setAccountNonLocked(dto.isAccountNonLocked());
         entity.setLastPasswordChange(dto.getLastPasswordChange());
