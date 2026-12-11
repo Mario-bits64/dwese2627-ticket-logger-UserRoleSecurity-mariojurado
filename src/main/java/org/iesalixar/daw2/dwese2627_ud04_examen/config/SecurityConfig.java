@@ -1,5 +1,7 @@
 package org.iesalixar.daw2.dwese2627_ud04_examen.config;
 
+import org.iesalixar.daw2.dwese2627_ud04_examen.handlers.CustomOAuth2FailureHandler;
+import org.iesalixar.daw2.dwese2627_ud04_examen.handlers.CustomOAuth2SuccessHandler;
 import org.iesalixar.daw2.dwese2627_ud04_examen.services.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
@@ -28,6 +30,14 @@ public class SecurityConfig {
 
     @Autowired
     private CustomUserDetailsService customUserDetailsService;
+
+    @Autowired
+    private CustomOAuth2SuccessHandler customOAuth2SuccessHandler;
+
+
+    @Autowired
+    private CustomOAuth2FailureHandler customOAuth2FailureHandler;
+
 
 
     /**
@@ -69,7 +79,16 @@ public class SecurityConfig {
                     logger.debug("Configurando política de gestión de sesiones");
                     // Usa sesiones cuando sea necesario
                     session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED);
-                });
+                })
+                .oauth2Login(oauth2 -> {
+                    logger.debug("Configurando login con OAuth2");
+                    oauth2
+                            .loginPage("/login")        // Reutiliza la página de inicio de sesión personalizada
+                            .successHandler(customOAuth2SuccessHandler) // Usa el Success Handler personalizado
+                            .failureHandler(customOAuth2FailureHandler); // Handler para fallo en autenticación
+
+                })
+        ;
 
 
 

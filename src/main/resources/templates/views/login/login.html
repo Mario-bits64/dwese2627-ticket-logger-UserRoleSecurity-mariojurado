@@ -16,15 +16,20 @@
         <!-- Título -->
         <h1 th:text="#{spring.security.ui.login.title}"></h1>
 
+        <div th:if="${errorMessage}" class="alert alert-danger">
+            <p th:text="${errorMessage}"></p>
+        </div>
 
         <!-- Mensaje de error (login fallido) -->
         <div th:if="${param.error}" class="alert alert-danger"
-             th:text="#{spring.security.ui.login.error}"></div>
+             th:text="#{spring.security.ui.login.error}">
+        </div>
 
 
         <!-- Mensaje de logout ok -->
         <div th:if="${param.logout}" class="alert alert-success"
-             th:text="#{spring.security.ui.login.logout-success}"></div>
+             th:text="#{spring.security.ui.login.logout-success}">
+        </div>
 
 
         <!-- Formulario -->
@@ -62,6 +67,14 @@
                     th:text="#{spring.security.ui.login.submit}">
             </button>
 
+            <div class="row justify-content-center mt-3">
+                <div>
+                    <!-- Botón de inicio de sesión con GitHub -->
+                    <a href="/oauth2/authorization/github" class="btn btn-dark btn-lg w-100">
+                        <i class="bi bi-github"></i> Iniciar sesión con GitHub
+                    </a>
+                </div>
+            </div>
 
             <!-- Acciones secundarias (opcionales) -->
             <div class="d-flex justify-content-between mt-3">
@@ -72,11 +85,7 @@
                 <a th:href="@{/forgot-password}" class="btn btn-link p-0"
                    th:text="#{spring.security.ui.login.forgot}"></a>
             </div>
-
-
         </form>
-
-
     </div>
 </main>
 
