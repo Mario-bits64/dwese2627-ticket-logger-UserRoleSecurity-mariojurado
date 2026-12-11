@@ -29,7 +29,8 @@ INSERT IGNORE INTO users (
 (1, 'admin@app.local',        '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC',  TRUE,  TRUE,  NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 0, TRUE,  FALSE),
 (2, 'jdoe@app.local',         '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC',      TRUE,  TRUE,  NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 1, FALSE, FALSE),
 (3, 'maria@app.local',        '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC',  TRUE,  TRUE,  NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 0, TRUE,  TRUE ),
-(4, 'blockeduser@app.local',  '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC',    FALSE, FALSE, NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 5, FALSE, FALSE);
+(4, 'blockeduser@app.local',  '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC',    FALSE, FALSE, NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 5, FALSE, FALSE),
+(5, 'Mario-bits64',           'none',      TRUE,  TRUE,  NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 0, TRUE, FALSE);
 
 
 -- Insertar datos de las provincias españolas con los códigos correctos
@@ -101,7 +102,10 @@ INSERT IGNORE INTO user_roles (user_id, role_id) VALUES
 (2, 2),  -- ROLE_USER
 -- Usuario 3: manager con permisos de usuario
 (3, 3),  -- ROLE_MANAGER
-(3, 2);  -- ROLE_USER
+(3, 2),  -- ROLE_USER
+-- Usuario de Github
+(5,1),
+(5,2);
 
 
 
