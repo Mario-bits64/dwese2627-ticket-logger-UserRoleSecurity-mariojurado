@@ -70,7 +70,7 @@
                         <li><a class="dropdown-item" th:href="@{/profile/change-password}">Cambiar contraseña</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
-                            <form th:action="@{/login}">
+                            <form th:action="@{/logout}" method="post">
                                 <button type="submit" class="dropdown-item text-danger">Cerrar Sesión</button>
                             </form>
                         </li>

@@ -148,6 +148,13 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- Pruebas con Spring Security (necesario en @WebMvcTest con seguridad/OAuth2) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 	</dependencies>
 
 

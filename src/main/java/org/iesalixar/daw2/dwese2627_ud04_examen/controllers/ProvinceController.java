@@ -7,10 +7,9 @@ import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.ProvinceDetailDTO;
 import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.ProvinceUpdateDTO;
 import org.iesalixar.daw2.dwese2627_ud04_examen.dtos.RegionDTO;
 import org.iesalixar.daw2.dwese2627_ud04_examen.entities.Province;
-import org.iesalixar.daw2.dwese2627_ud04_examen.mappers.ProvinceMapper;
-import org.iesalixar.daw2.dwese2627_ud04_examen.mappers.RegionMapper;
-import org.iesalixar.daw2.dwese2627_ud04_examen.repositories.ProvinceRepository;
-import org.iesalixar.daw2.dwese2627_ud04_examen.repositories.RegionRepository;
+import org.iesalixar.daw2.dwese2627_ud04_examen.exceptions.DuplicateResourceException;
+import org.iesalixar.daw2.dwese2627_ud04_examen.exceptions.ResourceNotFoundException;
+import org.iesalixar.daw2.dwese2627_ud04_examen.services.ProvinceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +26,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 
 /**
  * Controlador que maneja las operaciones CRUD para la entidad {@link Province}.
@@ -41,11 +39,9 @@ public class ProvinceController {
     @Autowired
     private MessageSource messageSource;
 
+    // La lógica de negocio y el acceso a datos están en el service
     @Autowired
-    private ProvinceRepository provinceRepository;
-
-    @Autowired
-    private RegionRepository regionRepository;
+    private ProvinceService provinceService;
 
 
     /**
@@ -73,7 +69,7 @@ public class ProvinceController {
                 pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
 
         try {
-            Page<ProvinceDTO> listProvincesDTOs = provinceRepository.findAll(pageable).map(ProvinceMapper::toDTO);
+            Page<ProvinceDTO> listProvincesDTOs = provinceService.list(pageable);
 
             logger.info("Se han cargado {} provincias en la página {}.",
                     listProvincesDTOs.getNumberOfElements(), listProvincesDTOs.getNumber());
@@ -145,20 +141,16 @@ public class ProvinceController {
         logger.info("Mostrando formulario de edición para la provincia con ID {}", id);
 
         try {
-            Optional<Province> provinceOpt = provinceRepository.findById(id);
-
-            if (provinceOpt.isEmpty()) {
-                logger.warn("No se encontró la provincia con ID {}", id);
-                String msg = messageSource.getMessage("msg.province-controller.edit.notfound", null, locale);
-                ra.addFlashAttribute("errorMessage", msg);
-                return "redirect:/provinces";
-            }
-
-            Province province = provinceOpt.get();
-            ProvinceUpdateDTO provinceDTO = ProvinceMapper.toUpdateDTO(province);
+            ProvinceUpdateDTO provinceDTO = provinceService.getForEdit(id);
 
             model.addAttribute("province", provinceDTO);
             model.addAttribute("listRegions", listRegionsForSelect());
+
+        } catch (ResourceNotFoundException e) {
+            logger.warn("No se encontró la provincia con ID {}", id);
+            String msg = messageSource.getMessage("msg.province-controller.edit.notfound", null, locale);
+            ra.addFlashAttribute("errorMessage", msg);
+            return "redirect:/provinces";
 
         } catch (Exception e) {
             logger.error("Error al obtener la provincia con ID {}: {}", id, e.getMessage(), e);
@@ -201,16 +193,14 @@ public class ProvinceController {
                 return "views/province/province-form";
             }
 
-            if (provinceRepository.existsByCode(provinceDTO.getCode())) {
-                logger.warn("El código de la provincia {} ya existe.", provinceDTO.getCode());
-                String errorMessage = messageSource.getMessage("msg.province-controller.insert.codeExist", null, locale);
-                redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
-                return "redirect:/provinces/new";
-            }
-
-            Province province = ProvinceMapper.toEntity(provinceDTO);
-            provinceRepository.save(province);
+            provinceService.create(provinceDTO);
             logger.info("Provincia {} insertada con éxito.", provinceDTO.getCode());
+
+        } catch (DuplicateResourceException e) {
+            logger.warn("El código de la provincia {} ya existe.", provinceDTO.getCode());
+            String errorMessage = messageSource.getMessage("msg.province-controller.insert.codeExist", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
+            return "redirect:/provinces/new";
 
         } catch (Exception e) {
             logger.error("Error al insertar la provincia {}: {}", provinceDTO.getCode(), e.getMessage(), e);
@@ -249,25 +239,20 @@ public class ProvinceController {
                 return "views/province/province-form";
             }
 
-            if (provinceRepository.existsByCodeAndIdNot(provinceDTO.getCode(), provinceDTO.getId())) {
-                logger.warn("El código de la provincia {} ya existe para otra provincia.", provinceDTO.getCode());
-                String errorMessage = messageSource.getMessage("msg.province-controller.update.codeExist", null, locale);
-                redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
-                return "redirect:/provinces/edit?id=" + provinceDTO.getId();
-            }
+            provinceService.update(provinceDTO);
+            logger.info("Provincia con ID {} actualizada con éxito.", provinceDTO.getId());
 
-            Optional<Province> provinceOpt = provinceRepository.findById(provinceDTO.getId());
-            if (provinceOpt.isEmpty()) {
-                logger.warn("No se encontró la provincia con ID {}", provinceDTO.getId());
-                String notFound = messageSource.getMessage("msg.province-controller.detail.notFound", null, locale);
-                redirectAttributes.addFlashAttribute("errorMessage", notFound);
-                return "redirect:/provinces";
-            }
+        } catch (DuplicateResourceException e) {
+            logger.warn("El código de la provincia {} ya existe para otra provincia.", provinceDTO.getCode());
+            String errorMessage = messageSource.getMessage("msg.province-controller.update.codeExist", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", errorMessage);
+            return "redirect:/provinces/edit?id=" + provinceDTO.getId();
 
-            Province province = provinceOpt.get();
-            ProvinceMapper.copyToExistingEntity(provinceDTO, province);
-            provinceRepository.save(province);
-            logger.info("Provincia con ID {} actualizada con éxito.", province.getId());
+        } catch (ResourceNotFoundException e) {
+            logger.warn("No se encontró la provincia con ID {}", provinceDTO.getId());
+            String notFound = messageSource.getMessage("msg.province-controller.detail.notFound", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", notFound);
+            return "redirect:/provinces";
 
         } catch (Exception e) {
             logger.error("Error al actualizar la provincia con ID {}: {}", provinceDTO.getId(), e.getMessage(), e);
@@ -294,16 +279,14 @@ public class ProvinceController {
         logger.info("Eliminando provincia con ID {}", id);
 
         try {
-            Optional<Province> provinceOpt = provinceRepository.findById(id);
-            if (provinceOpt.isEmpty()) {
-                logger.warn("No se encontró la provincia con ID {}", id);
-                String notFound = messageSource.getMessage("msg.province-controller.detail.notFound", null, locale);
-                redirectAttributes.addFlashAttribute("errorMessage", notFound);
-                return "redirect:/provinces";
-            }
-
-            provinceRepository.deleteById(id);
+            provinceService.delete(id);
             logger.info("Provincia con ID {} eliminada con éxito.", id);
+
+        } catch (ResourceNotFoundException e) {
+            logger.warn("No se encontró la provincia con ID {}", id);
+            String notFound = messageSource.getMessage("msg.province-controller.detail.notFound", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", notFound);
+            return "redirect:/provinces";
 
         } catch (Exception e) {
             logger.error("Error al eliminar la provincia con ID {}: {}", id, e.getMessage(), e);
@@ -332,18 +315,15 @@ public class ProvinceController {
         logger.info("Mostrando detalle de la provincia con ID {}", id);
 
         try {
-            Optional<Province> provinceOpt = provinceRepository.findById(id);
-            if (provinceOpt.isEmpty()) {
-                logger.warn("No se encontró la provincia con ID {}", id);
-                String msg = messageSource.getMessage("msg.province-controller.detail.notFound", null, locale);
-                redirectAttributes.addFlashAttribute("errorMessage", msg);
-                return "redirect:/provinces";
-            }
-
-            Province province = provinceOpt.get();
-            ProvinceDetailDTO provinceDTO = ProvinceMapper.toDetailDTO(province);
+            ProvinceDetailDTO provinceDTO = provinceService.getDetail(id);
             model.addAttribute("province", provinceDTO);
             return "views/province/province-detail";
+
+        } catch (ResourceNotFoundException e) {
+            logger.warn("No se encontró la provincia con ID {}", id);
+            String msg = messageSource.getMessage("msg.province-controller.detail.notFound", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", msg);
+            return "redirect:/provinces";
 
         } catch (Exception e) {
             logger.error("Error al obtener el detalle de la provincia {}: {}", id, e.getMessage(), e);
@@ -355,7 +335,7 @@ public class ProvinceController {
 
 
     private List<RegionDTO> listRegionsForSelect() {
-        return RegionMapper.toDTOList(regionRepository.findAll());
+        return provinceService.listRegionsForSelect();
     }
 
 }

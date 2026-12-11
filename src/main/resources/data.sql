@@ -30,7 +30,9 @@ INSERT IGNORE INTO users (
 (2, 'jdoe@app.local',         '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC',      TRUE,  TRUE,  NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 1, FALSE, FALSE),
 (3, 'maria@app.local',        '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC',  TRUE,  TRUE,  NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 0, TRUE,  TRUE ),
 (4, 'blockeduser@app.local',  '$2a$12$HnF3pSI.kpCNujmMgcQDA.fbGt2TFPbmMDH.rT4wUKLvOKEzsvlTC',    FALSE, FALSE, NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 5, FALSE, FALSE),
-(5, 'Mario-bits64',           'none',      TRUE,  TRUE,  NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 0, TRUE, FALSE);
+(5, 'Mario-bits64',           '$2a$12$.pLNyeWKVVCYKahlGBAaSugxEtZwHNmOweA/WhhdDYSybYG15/30e',      TRUE,  TRUE,  NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 0, TRUE, FALSE),
+(6, 'mario2237pro@gmail.com',           '$2a$12$.pLNyeWKVVCYKahlGBAaSugxEtZwHNmOweA/WhhdDYSybYG15/30e',      TRUE,  TRUE,  NOW(), DATE_ADD(NOW(), INTERVAL 3 MONTH), 0, TRUE, FALSE);
+
 
 
 -- Insertar datos de las provincias españolas con los códigos correctos
